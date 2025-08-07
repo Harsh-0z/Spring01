@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The root tag for all Spring Bean configurations -->
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <!--
+      BEAN 1: The Dependency (The object that is needed)
+
+      - id="ltime": This is the unique name for our bean in the IoC container.
+      - class="java.time.LocalTime": The class of the object we want to create.
+      - factory-method="now": INSTRUCTION: "Spring, do NOT use a constructor. Instead, call the
+        static method named 'now()' on the LocalTime class to get the object."
+
+      RESULT: Spring calls LocalTime.now() and stores the resulting time object in the container with the ID "ltime".
+    -->
+    <bean id="ltime" class="java.time.LocalTime" factory-method="now"/>
+
+
+    <!--
+      BEAN 2: The Target (The object that needs the dependency)
+
+      - id="wmg": The unique name for this bean.
+      - class="com.sbeans.WishMessageGenerator": The class to instantiate.
+
+      RESULT: Spring calls the default constructor of WishMessageGenerator to create an empty object.
+    -->
+    <bean id="wmg" class="com.sbeans.WishMessageGenerator">
+
+        <!--
+          INSTRUCTION: Now, configure the 'wmg' bean by performing Setter Injection.
+
+          - name="time": This looks for a public setter method in the WishMessageGenerator class that
+            matches this property. By convention, "time" becomes "setTime()".
+          - ref="ltime": This tells Spring to find the bean with the ID "ltime" (our LocalTime object)
+            and pass it as the argument to the setTime() method.
+
+          RESULT: Spring executes wmg.setTime(ltime_object_from_container). The dependency is now injected.
+        -->
+        <property name="time" ref="ltime"/>
+
+    </bean>
+
+</beans>
